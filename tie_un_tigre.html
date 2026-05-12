@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tié un tigre 🐙</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff6eb4, #ff9de2, #c084fc, #818cf8);
+      background-size: 400% 400%;
+      animation: gradientShift 6s ease infinite;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .hint {
+      color: rgba(255,255,255,0.85);
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      text-transform: lowercase;
+      margin-bottom: 2rem;
+      transition: opacity 0.5s;
+    }
+
+    .hint.hidden { opacity: 0; }
+
+    /* COEUR PRINCIPAL */
+    .heart-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 260px;
+      height: 260px;
+    }
+
+    .heart {
+      position: relative;
+      width: 220px;
+      height: 200px;
+      transform: scale(1);
+      filter: drop-shadow(0 0 30px rgba(255,255,255,0.6));
+      transition: transform 0.15s ease;
+    }
+
+    .heart svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .heart.pop {
+      animation: heartPop 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes heartPop {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(1.35) rotate(-5deg); }
+      60%  { transform: scale(0.9) rotate(3deg); }
+      80%  { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* POULPE à l'intérieur du cœur */
+    .octopus {
+      position: absolute;
+      font-size: 4.5rem;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -54%);
+      animation: wobble 2.5s ease-in-out infinite;
+      transition: font-size 0.2s;
+      z-index: 10;
+    }
+
+    @keyframes wobble {
+      0%   { transform: translate(-50%, -54%) rotate(-8deg); }
+      25%  { transform: translate(-50%, -58%) rotate(6deg); }
+      50%  { transform: translate(-50%, -54%) rotate(-5deg); }
+      75%  { transform: translate(-50%, -57%) rotate(7deg); }
+      100% { transform: translate(-50%, -54%) rotate(-8deg); }
+    }
+
+    /* MESSAGE */
+    .message {
+      margin-top: 2rem;
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: white;
+      text-shadow: 0 2px 10px rgba(200, 0, 100, 0.4);
+      letter-spacing: 0.05em;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .message.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .message span {
+      display: inline-block;
+      animation: letterDance 1s ease-in-out infinite alternate;
+    }
+    .message span:nth-child(1) { animation-delay: 0s; }
+    .message span:nth-child(2) { animation-delay: 0.08s; }
+    .message span:nth-child(3) { animation-delay: 0.16s; }
+    .message span:nth-child(4) { animation-delay: 0.24s; }
+    .message span:nth-child(5) { animation-delay: 0.32s; }
+    .message span:nth-child(6) { animation-delay: 0.40s; }
+    .message span:nth-child(7) { animation-delay: 0.48s; }
+    .message span:nth-child(8) { animation-delay: 0.56s; }
+    .message span:nth-child(9) { animation-delay: 0.64s; }
+    .message span:nth-child(10) { animation-delay: 0.72s; }
+    .message span:nth-child(11) { animation-delay: 0.80s; }
+    .message span:nth-child(12) { animation-delay: 0.88s; }
+    .message span:nth-child(13) { animation-delay: 0.96s; }
+
+    @keyframes letterDance {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-6px); }
+    }
+
+    /* PARTICULES */
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.4rem;
+      animation: fly 1.2s ease-out forwards;
+      z-index: 100;
+    }
+
+    @keyframes fly {
+      0%   { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.3) rotate(var(--rot)); }
+    }
+
+    /* PETITS COEURS flottants en arrière-plan */
+    .bg-hearts {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-heart {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0;
+      animation: floatUp 4s ease-in forwards;
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 0.7; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0;   transform: translateY(-120vh) scale(1.2); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-hearts" id="bgHearts"></div>
+
+  <p class="hint" id="hint">clique sur le cœur 💕</p>
+
+  <div class="heart-container" id="heartContainer" onclick="boom(event)">
+    <div class="heart" id="heart">
+      <svg viewBox="0 0 200 185" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100 175 C100 175 10 110 10 55 C10 25 35 5 65 5 C80 5 92 12 100 22 C108 12 120 5 135 5 C165 5 190 25 190 55 C190 110 100 175 100 175Z"
+              fill="white"
+              stroke="rgba(255,180,220,0.4)"
+              stroke-width="2"/>
+        <!-- reflet -->
+        <ellipse cx="70" cy="45" rx="18" ry="12" fill="rgba(255,255,255,0.35)" transform="rotate(-30 70 45)"/>
+      </svg>
+    </div>
+    <div class="octopus" id="octopus">🐙</div>
+  </div>
+
+  <div class="message" id="message">
+    <span>t</span><span>i</span><span>é</span><span> </span><span>u</span><span>n</span><span> </span><span>t</span><span>i</span><span>g</span><span>r</span><span>e</span><span> 🐯</span>
+  </div>
+
+  <script>
+    let clicks = 0;
+    const emojis = ['💕','✨','🌸','💖','⭐','🌟','💫','🎀','🌺','💝'];
+
+    function boom(e) {
+      clicks++;
+
+      // Pop le cœur
+      const heart = document.getElementById('heart');
+      heart.classList.remove('pop');
+      void heart.offsetWidth;
+      heart.classList.add('pop');
+
+      // Affiche le message
+      document.getElementById('message').classList.add('show');
+      document.getElementById('hint').classList.add('hidden');
+
+      // Fait danser le poulpe plus vite
+      const oct = document.getElementById('octopus');
+      oct.style.fontSize = Math.min(4.5 + clicks * 0.3, 7) + 'rem';
+
+      // Particules
+      spawnParticles(e.clientX, e.clientY);
+
+      // Petits cœurs flottants en fond
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => spawnBgHeart(), i * 200);
+      }
+    }
+
+    function spawnParticles(x, y) {
+      for (let i = 0; i < 10; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const angle = (Math.PI * 2 / 10) * i + Math.random() * 0.5;
+        const dist = 80 + Math.random() * 120;
+        p.style.left = x + 'px';
+        p.style.top  = y + 'px';
+        p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        p.style.setProperty('--rot', (Math.random() * 360) + 'deg');
+        p.style.animationDuration = (0.8 + Math.random() * 0.7) + 's';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1500);
+      }
+    }
+
+    function spawnBgHeart() {
+      const bg = document.getElementById('bgHearts');
+      const h = document.createElement('div');
+      h.className = 'bg-heart';
+      h.textContent = ['🤍','💕','🐙','🌸','✨'][Math.floor(Math.random()*5)];
+      h.style.left = Math.random() * 100 + 'vw';
+      h.style.bottom = '-5vh';
+      h.style.animationDuration = (3 + Math.random() * 2) + 's';
+      bg.appendChild(h);
+      setTimeout(() => h.remove(), 5000);
+    }
+
+    // Petits cœurs en boucle
+    setInterval(spawnBgHeart, 1200);
+  </script>
+</body>
+</html>
